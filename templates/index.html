@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Construyendo Caminos — Matemática Discreta</title>
+  <meta name="description" content="Visualizador interactivo de grafos para los casos de estudio de Matemática Discreta: prerrequisitos académicos y ciclos Hamiltonianos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- ─── Hero Header ─── -->
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <span class="badge">Matemática Discreta</span>
+      <h1>Construyendo Caminos</h1>
+      <p class="subtitle">Teoría de Grafos · Caminos · Recorridos · Matrices</p>
+    </div>
+  </header>
+
+  <!-- ─── Tab Navigation ─── -->
+  <nav class="tab-nav" role="tablist">
+    <button class="tab-btn active" id="tab-case1-btn" role="tab" aria-selected="true" onclick="switchTab('case1')">
+      <span class="tab-icon">🎓</span> Caso 1 — Prerrequisitos
+    </button>
+    <button class="tab-btn" id="tab-case2-btn" role="tab" aria-selected="false" onclick="switchTab('case2')">
+      <span class="tab-icon">🔢</span> Caso 2 — Sumas y Productos
+    </button>
+  </nav>
+
+  <!-- ─── CASO 1 ─── -->
+  <section id="panel-case1" class="panel active">
+    <div class="container">
+
+      <!-- Graph -->
+      <div class="section-header">
+        <h2>Grafo de Prerrequisitos</h2>
+        <p>Grafo dirigido (DAG) donde cada arista indica que la materia origen es prerrequisito de la materia destino. Las aristas y nodos dorados forman el <strong>camino más largo</strong>.</p>
+      </div>
+      <div class="graph-card" style="position: relative;">
+        <div style="position: absolute; top: 1rem; right: 1rem; z-index: 100; display:flex; gap: 0.5rem;">
+          <button id="btn-play-case1" onclick="playCase1Animation()" style="background: #112240; color: #e2eaf4; border: 1px solid #2e7d32; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s;" onmouseover="this.style.background='#1a3560'" onmouseout="this.style.background='#112240'">▶ Animar camino crítico</button>
+          <button onclick="resetCase1Animation()" style="background: #112240; color: #e2eaf4; border: 1px solid #1e6fa5; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s;" onmouseover="this.style.background='#1a3560'" onmouseout="this.style.background='#112240'">Restablecer</button>
+        </div>
+        <div id="graph1" class="graph-canvas"></div>
+        <div class="graph-legend">
+          <span class="legend-item"><span class="dot gold"></span> Camino más largo</span>
+          <span class="legend-item"><span class="dot blue"></span> Nodo normal</span>
+        </div>
+      </div>
+
+      <!-- Algorithm Results -->
+      <h3 class="results-title">Análisis del Grafo</h3>
+      <div class="results-grid" id="case1-results">
+        <div class="result-card skeleton" id="card-longest"></div>
+        <div class="result-card skeleton" id="card-minsem"></div>
+        <div class="result-card skeleton" id="card-maxpar"></div>
+        <div class="result-card skeleton" id="card-sched2"></div>
+        <div class="result-card skeleton" id="card-sched3"></div>
+      </div>
+
+      <!-- Layers -->
+      <h3 class="results-title">Capas Topológicas (Semestres Ideales)</h3>
+      <div id="layers-container" class="layers-container"></div>
+
+      <!-- Adjacency Matrix -->
+      <h3 class="results-title">Matriz de Adyacencia</h3>
+      <p class="matrix-note">Filas = origen · Columnas = destino · 1 = existe arista dirigida</p>
+      <div class="matrix-wrapper">
+        <div id="adj-matrix-container" class="matrix-scroll"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── CASO 2 ─── -->
+  <section id="panel-case2" class="panel">
+    <div class="container">
+
+      <!-- Puzzle grid -->
+      <div class="section-header">
+        <h2>Puzzle: Sumas y Productos</h2>
+        <p>Cada nodo del grafo representa un número ubicado en la cuadrícula. Las aristas muestran la operación que satisface el resultado del borde correspondiente. Las aristas en <strong>cian</strong> forman el <strong>ciclo Hamiltoniano</strong>.</p>
+      </div>
+
+      <!-- Puzzle display -->
+      <div class="puzzle-layout">
+        <div class="puzzle-card">
+          <h4>Cuadrícula del Puzzle</h4>
+          <div id="puzzle-grid" class="puzzle-grid-display"></div>
+        </div>
+        <div class="puzzle-card">
+          <h4>Operaciones por Fila y Columna</h4>
+          <div id="puzzle-ops" class="puzzle-ops"></div>
+        </div>
+      </div>
+
+      <div class="graph-card" style="position: relative; margin-top:1.5rem;">
+        <div style="position: absolute; top: 1rem; left: 1rem; z-index: 100; display:flex; gap: 0.5rem; justify-content: flex-start;">
+          <button id="toggle-row-btn" onclick="toggleCase2EdgeType('row')" style="background: #112240; color: #e2eaf4; border: 1px solid #1565c0; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s;">Filas</button>
+          <button id="toggle-col-btn" onclick="toggleCase2EdgeType('col')" style="background: #112240; color: #e2eaf4; border: 1px solid #2e7d32; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s;">Columnas</button>
+        </div>
+        <div style="position: absolute; top: 1rem; right: 1rem; z-index: 100; display:flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem;">
+          <button id="btn-play-case2" onclick="playCase2Animation()" style="background: #112240; color: #e2eaf4; border: 1px solid #f59e0b; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s;" onmouseover="this.style.background='#1a3560'" onmouseout="this.style.background='#112240'">▶ Animar recorrido</button>
+          <button onclick="resetCase2Animation()" style="background: #112240; color: #e2eaf4; border: 1px solid #1e6fa5; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s;" onmouseover="this.style.background='#1a3560'" onmouseout="this.style.background='#112240'">Restablecer</button>
+          <button id="toggle-layout-btn" onclick="toggleLayout()" style="background: #112240; color: #e2eaf4; border: 1px solid #1e6fa5; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s;" onmouseover="this.style.background='#1a3560'" onmouseout="this.style.background='#112240'">Ver secuencial</button>
+          <button id="toggle-edges-btn" onclick="toggleExtraEdges()" style="background: #112240; color: #e2eaf4; border: 1px solid #1e6fa5; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s;" onmouseover="this.style.background='#1a3560'" onmouseout="this.style.background='#112240'">Ocultar otras aristas</button>
+        </div>
+        <div id="graph2" class="graph-canvas"></div>
+        <div class="graph-legend">
+          <span class="legend-item"><span class="dot" style="background:#22d3ee"></span> Paso 1</span>
+          <span class="legend-item"><span class="dot" style="background:#34d399"></span> Paso 2</span>
+          <span class="legend-item"><span class="dot" style="background:#a3e635"></span> Paso 3</span>
+          <span class="legend-item"><span class="dot" style="background:#fbbf24"></span> Paso 4</span>
+          <span class="legend-item"><span class="dot" style="background:#fb923c"></span> Paso 5</span>
+          <span class="legend-item"><span class="dot" style="background:#c084fc"></span> Paso 6</span>
+          <span class="legend-item"><span class="dot dim"></span> Otras aristas</span>
+        </div>
+      </div>
+
+      <!-- Hamiltonian results -->
+      <h3 class="results-title">Ciclo Hamiltoniano</h3>
+      <div id="ham-result" class="ham-result-card skeleton"></div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Actividad colaborativa — Matemática Discreta &nbsp;·&nbsp; 2026</p>
+  </footer>
+
+  <script src="/static/main.js"></script>
+</body>
+</html>
